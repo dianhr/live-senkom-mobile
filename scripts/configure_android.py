@@ -92,6 +92,48 @@ def patch_gradle():
         gradle_file.write_text(text, encoding="utf-8")
         print(f"Patched {gradle_file} (compileSdk=36, minSdk=23, targetSdk=35)")
 
+    # Paksa semua plugin subproject (seperti :flutter_webrtc) ikut compileSdk 36
+    root_kts = ROOT / "android" / "build.gradle.kts"
+    if root_kts.exists():
+        txt = root_kts.read_text(encoding="utf-8")
+        if "plugins.withId(\"com.android.library\")" not in txt:
+            txt += """
+
+subprojects {
+    plugins.withId("com.android.library") {
+        val androidExt = extensions.findByName("android")
+        if (androidExt != null) {
+            try {
+                androidExt.javaClass.getMethod("setCompileSdk", Int::class.javaObjectType).invoke(androidExt, 36)
+            } catch (_: Exception) {
+                try {
+                    androidExt.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(androidExt, 36)
+                } catch (_: Exception) {}
+            }
+        }
+    }
+}
+"""
+            root_kts.write_text(txt, encoding="utf-8")
+            print("Patched android/build.gradle.kts for library subprojects compileSdk=36")
+
+    root_groovy = ROOT / "android" / "build.gradle"
+    if root_groovy.exists():
+        txt = root_groovy.read_text(encoding="utf-8")
+        if "com.android.library" not in txt:
+            txt += """
+
+subprojects {
+    plugins.withId('com.android.library') {
+        android {
+            compileSdk 36
+        }
+    }
+}
+"""
+            root_groovy.write_text(txt, encoding="utf-8")
+            print("Patched android/build.gradle for library subprojects compileSdk=36")
+
 if __name__ == "__main__":
     patch_manifest()
     patch_main_activity()

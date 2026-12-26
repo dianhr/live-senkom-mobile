@@ -69,7 +69,31 @@ def copy_launcher_icons():
             shutil.copyfile(LOGO_SRC, target)
     print("Updated Android launcher icons with senkom.png")
 
+def patch_gradle():
+    candidates = [
+        ROOT / "android" / "app" / "build.gradle.kts",
+        ROOT / "android" / "app" / "build.gradle",
+    ]
+    for gradle_file in candidates:
+        if not gradle_file.exists():
+            continue
+        is_kts = gradle_file.name.endswith(".kts")
+        text = gradle_file.read_text(encoding="utf-8")
+
+        if is_kts:
+            text = re.sub(r"compileSdk\s*=\s*[^\r\n]+", "compileSdk = 35", text)
+            text = re.sub(r"minSdk\s*=\s*[^\r\n]+", "minSdk = 23", text)
+            text = re.sub(r"targetSdk\s*=\s*[^\r\n]+", "targetSdk = 35", text)
+        else:
+            text = re.sub(r"compileSdk(?:Version)?\s*=?\s*[^\r\n]+", "compileSdk 35", text)
+            text = re.sub(r"minSdk(?:Version)?\s*=?\s*[^\r\n]+", "minSdk 23", text)
+            text = re.sub(r"targetSdk(?:Version)?\s*=?\s*[^\r\n]+", "targetSdk 35", text)
+
+        gradle_file.write_text(text, encoding="utf-8")
+        print(f"Patched {gradle_file} (compileSdk=35, minSdk=23, targetSdk=35)")
+
 if __name__ == "__main__":
     patch_manifest()
     patch_main_activity()
+    patch_gradle()
     copy_launcher_icons()

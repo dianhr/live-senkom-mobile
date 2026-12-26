@@ -81,16 +81,16 @@ def patch_gradle():
         text = gradle_file.read_text(encoding="utf-8")
 
         if is_kts:
-            text = re.sub(r"compileSdk\s*=\s*[^\r\n]+", "compileSdk = 35", text)
+            text = re.sub(r"compileSdk\s*=\s*[^\r\n]+", "compileSdk = 36", text)
             text = re.sub(r"minSdk\s*=\s*[^\r\n]+", "minSdk = 23", text)
             text = re.sub(r"targetSdk\s*=\s*[^\r\n]+", "targetSdk = 35", text)
         else:
-            text = re.sub(r"compileSdk(?:Version)?\s*=?\s*[^\r\n]+", "compileSdk 35", text)
+            text = re.sub(r"compileSdk(?:Version)?\s*=?\s*[^\r\n]+", "compileSdk 36", text)
             text = re.sub(r"minSdk(?:Version)?\s*=?\s*[^\r\n]+", "minSdk 23", text)
             text = re.sub(r"targetSdk(?:Version)?\s*=?\s*[^\r\n]+", "targetSdk 35", text)
 
         gradle_file.write_text(text, encoding="utf-8")
-        print(f"Patched {gradle_file} (compileSdk=35, minSdk=23, targetSdk=35)")
+        print(f"Patched {gradle_file} (compileSdk=36, minSdk=23, targetSdk=35)")
 
 if __name__ == "__main__":
     patch_manifest()

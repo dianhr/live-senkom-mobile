@@ -14,7 +14,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -29,11 +29,11 @@ jobs:
         run: |
           flutter create --platforms=android --org id.senkom.live --project-name live_mobile .
 
-      - name: Configure Android (FLAG_SECURE, Permissions, Senkom Icon)
-        run: python3 scripts/configure_android.py
-
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Configure Android (FLAG_SECURE, Permissions, SDK 36, Senkom Icon)
+        run: python3 scripts/configure_android.py
 
       - name: Build Release APK
         run: flutter build apk --release

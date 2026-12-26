@@ -84,13 +84,38 @@ def patch_gradle():
             text = re.sub(r"compileSdk\s*=\s*[^\r\n]+", "compileSdk = 36", text)
             text = re.sub(r"minSdk\s*=\s*[^\r\n]+", "minSdk = 23", text)
             text = re.sub(r"targetSdk\s*=\s*[^\r\n]+", "targetSdk = 35", text)
+            # Nonaktifkan R8 minification agar kelas JNI org.webrtc.* tidak terhapus di release APK
+            if "isMinifyEnabled" not in text:
+                text = re.sub(
+                    r"(buildTypes\s*\{\s*release\s*\{)",
+                    r"\1\n            isMinifyEnabled = false\n            isShrinkResources = false",
+                    text,
+                    count=1,
+                )
         else:
             text = re.sub(r"compileSdk(?:Version)?\s*=?\s*[^\r\n]+", "compileSdk 36", text)
             text = re.sub(r"minSdk(?:Version)?\s*=?\s*[^\r\n]+", "minSdk 23", text)
             text = re.sub(r"targetSdk(?:Version)?\s*=?\s*[^\r\n]+", "targetSdk 35", text)
+            if "minifyEnabled" not in text:
+                text = re.sub(
+                    r"(buildTypes\s*\{\s*release\s*\{)",
+                    r"\1\n            minifyEnabled false\n            shrinkResources false",
+                    text,
+                    count=1,
+                )
 
         gradle_file.write_text(text, encoding="utf-8")
-        print(f"Patched {gradle_file} (compileSdk=36, minSdk=23, targetSdk=35)")
+        print(f"Patched {gradle_file} (compileSdk=36, minSdk=23, targetSdk=35, minify=false)")
+
+    # Tambahkan proguard-rules.pro sebagai pengaman tambahan untuk WebRTC JNI
+    proguard_file = ROOT / "android" / "app" / "proguard-rules.pro"
+    proguard_file.write_text(
+        "-keep class org.webrtc.** { *; }\n"
+        "-keep class com.cloudwebrtc.webrtc.** { *; }\n"
+        "-dontwarn org.webrtc.**\n",
+        encoding="utf-8",
+    )
+    print("Wrote android/app/proguard-rules.pro")
 
     # Paksa semua plugin subproject (seperti :flutter_webrtc) ikut compileSdk 36
     root_kts = ROOT / "android" / "build.gradle.kts"

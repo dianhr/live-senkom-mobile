@@ -134,6 +134,21 @@ subprojects {
             root_groovy.write_text(txt, encoding="utf-8")
             print("Patched android/build.gradle for library subprojects compileSdk=36")
 
+    # Patch langsung build.gradle plugin flutter_webrtc di pub-cache jika masih pakai compileSdk 31
+    pub_cache = Path.home() / ".pub-cache" / "hosted" / "pub.dev"
+    if pub_cache.exists():
+        for pdir in pub_cache.glob("flutter_webrtc-*"):
+            for gname in ("build.gradle", "build.gradle.kts"):
+                gfile = pdir / "android" / gname
+                if gfile.exists():
+                    ptxt = gfile.read_text(encoding="utf-8")
+                    new_ptxt = re.sub(r"compileSdkVersion\s+\d+", "compileSdkVersion 36", ptxt)
+                    new_ptxt = re.sub(r"compileSdk\s*=\s*\d+", "compileSdk = 36", new_ptxt)
+                    new_ptxt = re.sub(r"compileSdk\s+\d+", "compileSdk 36", new_ptxt)
+                    if new_ptxt != ptxt:
+                        gfile.write_text(new_ptxt, encoding="utf-8")
+                        print(f"Patched plugin {gfile} -> compileSdk 36")
+
 if __name__ == "__main__":
     patch_manifest()
     patch_main_activity()

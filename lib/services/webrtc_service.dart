@@ -48,7 +48,6 @@ class NativeWebRtcService {
     }
 
     try {
-      await Helper.setSpeakerphoneOn(true);
       _localStream = await navigator.mediaDevices.getUserMedia({
         'audio': {
           'echoCancellation': true,
@@ -57,6 +56,9 @@ class NativeWebRtcService {
         },
         'video': false,
       });
+      try {
+        await Helper.setSpeakerphoneOn(true);
+      } catch (_) {}
       _hasMic = true;
       setMicEnabled(false);
       _reportStatus();
